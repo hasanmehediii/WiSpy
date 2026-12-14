@@ -1,0 +1,24 @@
+{
+  "role": "transmitter",
+  "chip": "esp32",
+  "firmware_version": "1.0.0",
+  "flash_mode": "dio",
+  "flash_freq": "40m",
+  "segments": [
+    {
+      "offset": "0x1000",
+      "file": "bootloader.bin",
+      "sha256": "a3966e4fcf3d08812886e8f079d9e2b6070f49e687a99b3fcd82a3f47a8c31d4"
+    },
+    {
+      "offset": "0x8000",
+      "file": "partition-table.bin",
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    {
+      "offset": "0x10000",
+      "file": "wispy_transmitter.bin",
+      "sha256": "fcf907b00a99143a1e954aca275c12e44f627cc2106e5996cf29e395505ecdaf"
+    }
+  ]
+}

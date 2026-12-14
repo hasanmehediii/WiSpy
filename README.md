@@ -2,6 +2,8 @@
 
 WiSpy evaluates whether ESP32 Wi-Fi measurements can detect occupancy in one room. The primary task predicts `empty` or `occupied`. The secondary task predicts the original `empty`, `present` (relatively stationary), or `moving` label.
 
+[WiSpy Capture Station](app/README.md) runs locally and provides ESP32 firmware uploads, live CSI monitoring, activity labeling, dataset exports, and activity-model training. The results below describe the original dataset and notebook.
+
 ## Results
 
 The first full recording supplied 131 development windows. After selecting models on that session, the notebook evaluated them on 132 three-second windows from the next full recording. Both recordings came from Room 1.

@@ -1,0 +1,21 @@
+menu "WiSpy radio link"
+
+config WISPY_SSID
+    string "Link SSID"
+    default "WiSpy-CSI"
+
+config WISPY_PASSWORD
+    string "Link password (8-63 characters)"
+    default "wispy-csi-lab"
+
+config WISPY_CHANNEL
+    int "2.4 GHz Wi-Fi channel"
+    range 1 11
+    default 6
+
+config WISPY_PERIOD_MS
+    int "Transmitter UDP period (milliseconds)"
+    range 20 1000
+    default 40
+
+endmenu

@@ -1,0 +1,24 @@
+{
+  "role": "receiver",
+  "chip": "esp32",
+  "firmware_version": "1.0.0",
+  "flash_mode": "dio",
+  "flash_freq": "40m",
+  "segments": [
+    {
+      "offset": "0x1000",
+      "file": "bootloader.bin",
+      "sha256": "370e2c47402e62c16a5dc81bd94b767026f46d9b1699065b857bfbf3bfaf966b"
+    },
+    {
+      "offset": "0x8000",
+      "file": "partition-table.bin",
+      "sha256": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820"
+    },
+    {
+      "offset": "0x10000",
+      "file": "wispy_receiver.bin",
+      "sha256": "058dea8e5ca1feb1e476b956b535795e52540462dd8bcb6f9c024aec50a43b45"
+    }
+  ]
+}

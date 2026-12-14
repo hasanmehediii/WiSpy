@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>WiSpy Capture Station</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="WiSpy overview">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span><strong>WiSpy</strong><small>RESEARCH CONSOLE</small></span>
+    </a>
+    <nav aria-label="Dashboard sections">
+      <a href="#overview" class="nav-link active"><span aria-hidden="true">◫</span> Overview</a>
+      <a href="#devices" class="nav-link"><span aria-hidden="true">▤</span> Devices</a>
+      <a href="#capture" class="nav-link"><span aria-hidden="true">◉</span> Capture</a>
+      <a href="#models" class="nav-link"><span aria-hidden="true">⌁</span> Activity models</a>
+    </nav>
+    <div class="sidebar-foot"><i class="status-dot" id="server-dot"></i><div><strong>Local workspace</strong><small id="sidebar-mode">ESP32 · USB serial</small></div></div>
+  </aside>
+
+  <main id="overview">
+    <header class="page-head">
+      <div><div class="eyebrow">WI-FI CHANNEL STATE INFORMATION</div><h1>Capture station</h1><p>Flash your ESP32 pair, collect labeled CSI, and evaluate activity models.</p></div>
+      <div class="page-status">
+        <span class="pill badge-demo" id="mode" hidden>Simulated data</span>
+        <span class="pill" id="connection-status"><i class="status-dot"></i> Receiver offline</span>
+      </div>
+    </header>
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <section class="metrics" aria-label="Live capture statistics">
+      <article class="metric"><span>Serial ports</span><strong id="port-count">—</strong><small id="port-detail">Checking USB</small></article>
+      <article class="metric"><span>Packet rate</span><strong id="packet-rate">—</strong><small>CSI packets / second</small></article>
+      <article class="metric"><span>Signal strength</span><strong id="rssi">—</strong><small id="channel-detail">Waiting for CSI</small></article>
+      <article class="metric"><span>Session samples</span><strong id="recorded">—</strong><small id="recording-detail">No active recording</small></article>
+    </section>
+
+    <div class="board-grid">
+      <section class="panel device-panel" id="devices" aria-labelledby="devices-title">
+        <div class="panel-head"><div><h2 id="devices-title">Devices</h2><p>Upload ESP32 firmware and open a serial port.</p></div><span class="pill subtle" id="firmware-ready">ESP32</span></div>
+        <div id="device-list" class="device-list"><div class="empty">Scanning for serial ports…</div></div>
+        <div class="field-grid device-actions">
+          <label>Firmware role<select id="role"><option value="transmitter">Transmitter</option><option value="receiver">Receiver</option></select></label>
+          <button type="button" class="button secondary" id="flash" disabled>Flash selected board</button>
+        </div>
+        <div class="device-buttons"><button type="button" class="button primary" id="connect" disabled>Open serial monitor</button><button type="button" class="button secondary" id="disconnect" disabled>Disconnect</button></div>
+        <details id="firmware-details"><summary>Firmware upload log <span id="flash-status"></span></summary><pre id="flash-log">No upload in progress.</pre></details>
+      </section>
+
+      <section class="panel signal-panel" aria-labelledby="signal-title">
+        <div class="panel-head"><div><h2 id="signal-title">Live signal</h2><p>Received signal strength over the last 12 seconds.</p></div><span class="pill subtle" id="signal-badge">RSSI · dBm</span></div>
+        <div class="chart-shell"><canvas id="signal" aria-label="Received signal strength over time" role="img"></canvas><div id="chart-empty" class="chart-empty">Waiting for receiver packets</div></div>
+        <dl class="signal-footer"><div><dt>Receiver</dt><dd id="receiver-id">—</dd></div><div><dt>Transmitter</dt><dd id="peer-id">—</dd></div><div><dt>Sequence gaps</dt><dd id="missing">0</dd></div><div><dt>Invalid frames</dt><dd id="invalid">0</dd></div></dl>
+      </section>
+
+      <section class="panel capture-panel" id="capture" aria-labelledby="capture-title">
+        <div class="panel-head"><div><h2 id="capture-title">Record a session</h2><p>Mark each activity as it starts. Use Unlabeled between trials.</p></div><span class="pill subtle" id="record-badge">Idle</span></div>
+        <form id="capture-form">
+          <div class="field-grid">
+            <label>Participant code<input id="subject" name="subject" maxlength="40" pattern="[A-Za-z0-9_\-]+" placeholder="P01" required></label>
+            <label>Room or layout code<input id="room" name="room" maxlength="40" pattern="[A-Za-z0-9_\-]+" placeholder="room1" required></label>
+          </div>
+          <label>Session notes <span class="muted">optional</span><input id="notes" maxlength="500" placeholder="Placement, distance, or trial notes"></label>
+          <div class="device-buttons"><button class="button primary" id="start" type="submit" disabled>Start recording</button><button class="button secondary" id="stop" type="button" disabled>Stop &amp; save</button></div>
+        </form>
+        <div class="labels-head"><h3>Activity markers</h3><span id="current-label">No active label</span></div>
+        <div class="label-buttons" id="labels"></div>
+      </section>
+
+      <section class="panel history-panel" aria-labelledby="history-title">
+        <div class="panel-head"><div><h2 id="history-title">Saved sessions</h2><p>Download packet CSVs and interval metadata.</p></div><span class="pill subtle" id="capture-count">0 sessions</span></div>
+        <div class="table-wrap" id="history"><div class="empty">Saved recordings will appear here.</div></div>
+      </section>
+
+      <section class="panel model-panel" id="models" aria-labelledby="models-title">
+        <div class="panel-head"><div><h2 id="models-title">Activity models</h2><p>Train from saved sessions and evaluate on an independent group.</p></div><span class="pill subtle" id="prediction-badge">Live prediction off</span></div>
+        <form id="model-form">
+          <div class="field-grid">
+            <label>Hold out by<select id="group"><option value="subject">Participant</option><option value="session">Session</option></select></label>
+            <label>Holdout code <span class="muted">optional</span><input id="holdout" maxlength="80" placeholder="Automatic selection"></label>
+          </div>
+          <label>Window length (seconds)<input id="window-seconds" type="number" min="1" max="10" step="0.5" value="3" required></label>
+          <div class="device-buttons"><button type="submit" class="button primary" id="train" disabled>Train activity model</button><button type="button" class="button secondary" id="toggle-model" disabled>Enable live prediction</button></div>
+        </form>
+        <p id="model-message" class="muted">Save labeled recordings from at least two independent groups.</p>
+        <div id="model-result" class="model-result" hidden></div>
+      </section>
+
+      <section class="panel events-panel" aria-labelledby="events-title">
+        <div class="panel-head"><div><h2 id="events-title">Session log</h2><p>Device, recording, and training events.</p></div></div>
+        <ol id="events" class="event-list"></ol>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="flash-dialog">
+    <form method="dialog">
+      <h2>Flash ESP32 firmware?</h2>
+      <p id="flash-dialog-text"></p>
+      <div class="device-buttons"><button class="button secondary" value="cancel">Cancel</button><button class="button primary" value="confirm">Confirm upload</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
