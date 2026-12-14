@@ -1,0 +1,592 @@
+{
+  "dataset": {
+    "archive": "Wi-Fi CSI Dataset for Person Presence Detection Us.zip",
+    "member": "Wi-Fi CSI Dataset for Person Presence Detection Us/room1_merged_clean.csv",
+    "sha256": "0065711b4729c107cf6a33a7766df2b8d6069f61bd8154bb8822cc839e74bd0d",
+    "packets": 17008,
+    "usable_windows": 267,
+    "excluded_windows": {
+      "Unlabeled or straddling an interval": 63,
+      "Incomplete session tail": 3
+    }
+  },
+  "window_seconds": 3,
+  "minimum_packets": 12,
+  "splits": [
+    {
+      "Use": "Model selection and training",
+      "Session": "session_20261024_235657",
+      "Windows": 131,
+      "empty": 47,
+      "present": 42,
+      "moving": 42
+    },
+    {
+      "Use": "Held-out test",
+      "Session": "session_20261025_000518",
+      "Windows": 132,
+      "empty": 47,
+      "present": 42,
+      "moving": 43
+    },
+    {
+      "Use": "Empty-only check",
+      "Session": "session_20261025_001358",
+      "Windows": 4,
+      "empty": 4,
+      "present": 0,
+      "moving": 0
+    }
+  ],
+  "labels": {
+    "Occupancy": [
+      "empty",
+      "occupied"
+    ],
+    "Three states": [
+      "empty",
+      "present",
+      "moving"
+    ]
+  },
+  "selection_metric": "Mean macro F1 across development rounds",
+  "validation_scores": [
+    {
+      "task": "Occupancy",
+      "model": "Majority baseline",
+      "fold_macro_f1": [
+        0.37333333333333335,
+        0.4,
+        0.4
+      ],
+      "mean_macro_f1": 0.39111111111111113
+    },
+    {
+      "task": "Occupancy",
+      "model": "RSSI logistic regression",
+      "fold_macro_f1": [
+        0.6785225718194254,
+        0.5073313782991202,
+        0.6464646464646464
+      ],
+      "mean_macro_f1": 0.6107728655277307
+    },
+    {
+      "task": "Occupancy",
+      "model": "CSI dynamics SVM",
+      "fold_macro_f1": [
+        0.44649257552483357,
+        0.6304985337243402,
+        0.373134328358209
+      ],
+      "mean_macro_f1": 0.48337514586912755
+    },
+    {
+      "task": "Occupancy",
+      "model": "CSI dynamics + RSSI SVM",
+      "fold_macro_f1": [
+        0.42652519893899205,
+        0.5689149560117301,
+        0.4
+      ],
+      "mean_macro_f1": 0.4651467183169074
+    },
+    {
+      "task": "Occupancy",
+      "model": "CSI profile + dynamics SVM",
+      "fold_macro_f1": [
+        0.4614583333333333,
+        0.5916666666666667,
+        0.4
+      ],
+      "mean_macro_f1": 0.484375
+    },
+    {
+      "task": "Occupancy",
+      "model": "CSI + RSSI SVM",
+      "fold_macro_f1": [
+        0.37665782493368705,
+        0.5073313782991202,
+        0.4
+      ],
+      "mean_macro_f1": 0.42799640107760245
+    },
+    {
+      "task": "Occupancy",
+      "model": "CSI + RSSI Extra Trees",
+      "fold_macro_f1": [
+        0.4946236559139785,
+        0.65,
+        0.4
+      ],
+      "mean_macro_f1": 0.5148745519713261
+    },
+    {
+      "task": "Occupancy",
+      "model": "CSI + RSSI gradient boosting",
+      "fold_macro_f1": [
+        0.5392156862745098,
+        0.6100795755968169,
+        0.4
+      ],
+      "mean_macro_f1": 0.5164317539571089
+    },
+    {
+      "task": "Three states",
+      "model": "Majority baseline",
+      "fold_macro_f1": [
+        0.19191919191919193,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "mean_macro_f1": 0.17508417508417506
+    },
+    {
+      "task": "Three states",
+      "model": "RSSI logistic regression",
+      "fold_macro_f1": [
+        0.5686206896551725,
+        0.3723905723905723,
+        0.27777777777777773
+      ],
+      "mean_macro_f1": 0.40626301327450753
+    },
+    {
+      "task": "Three states",
+      "model": "CSI dynamics SVM",
+      "fold_macro_f1": [
+        0.4545454545454546,
+        0.5165520753756048,
+        0.424506387921022
+      ],
+      "mean_macro_f1": 0.4652013059473605
+    },
+    {
+      "task": "Three states",
+      "model": "CSI dynamics + RSSI SVM",
+      "fold_macro_f1": [
+        0.4333333333333333,
+        0.5165520753756048,
+        0.41190476190476194
+      ],
+      "mean_macro_f1": 0.4539300568712334
+    },
+    {
+      "task": "Three states",
+      "model": "CSI profile + dynamics SVM",
+      "fold_macro_f1": [
+        0.41935483870967744,
+        0.4847863247863247,
+        0.34259259259259256
+      ],
+      "mean_macro_f1": 0.41557791869619826
+    },
+    {
+      "task": "Three states",
+      "model": "CSI + RSSI SVM",
+      "fold_macro_f1": [
+        0.3673782156540777,
+        0.45507936507936514,
+        0.3237753882915173
+      ],
+      "mean_macro_f1": 0.3820776563416534
+    },
+    {
+      "task": "Three states",
+      "model": "CSI + RSSI Extra Trees",
+      "fold_macro_f1": [
+        0.47830762038335667,
+        0.42607698607698613,
+        0.42872807017543857
+      ],
+      "mean_macro_f1": 0.44437089221192716
+    },
+    {
+      "task": "Three states",
+      "model": "CSI + RSSI gradient boosting",
+      "fold_macro_f1": [
+        0.4494720965309201,
+        0.3275942609275943,
+        0.6909090909090909
+      ],
+      "mean_macro_f1": 0.4893251494558684
+    }
+  ],
+  "selected_models": {
+    "Occupancy": "RSSI logistic regression",
+    "Three states": "CSI + RSSI gradient boosting"
+  },
+  "selected_csi_only_models": {
+    "Occupancy": "CSI profile + dynamics SVM",
+    "Three states": "CSI dynamics SVM"
+  },
+  "held_out_results": {
+    "Occupancy": {
+      "RSSI logistic regression": {
+        "accuracy": 0.9166666666666666,
+        "balanced_accuracy": 0.8829787234042553,
+        "macro_f1": 0.9033481994275445,
+        "confusion_matrix": [
+          [
+            36,
+            11
+          ],
+          [
+            0,
+            85
+          ]
+        ],
+        "classification_report": {
+          "empty": {
+            "precision": 1.0,
+            "recall": 0.7659574468085106,
+            "f1-score": 0.8674698795180723,
+            "support": 47.0
+          },
+          "occupied": {
+            "precision": 0.8854166666666666,
+            "recall": 1.0,
+            "f1-score": 0.9392265193370166,
+            "support": 85.0
+          },
+          "accuracy": 0.9166666666666666,
+          "macro avg": {
+            "precision": 0.9427083333333333,
+            "recall": 0.8829787234042553,
+            "f1-score": 0.9033481994275445,
+            "support": 132.0
+          },
+          "weighted avg": {
+            "precision": 0.9262152777777777,
+            "recall": 0.9166666666666666,
+            "f1-score": 0.9136768066742107,
+            "support": 132.0
+          }
+        }
+      },
+      "CSI profile + dynamics SVM": {
+        "accuracy": 0.6515151515151515,
+        "balanced_accuracy": 0.5296620775969962,
+        "macro_f1": 0.47870879120879123,
+        "confusion_matrix": [
+          [
+            5,
+            42
+          ],
+          [
+            4,
+            81
+          ]
+        ],
+        "classification_report": {
+          "empty": {
+            "precision": 0.5555555555555556,
+            "recall": 0.10638297872340426,
+            "f1-score": 0.17857142857142858,
+            "support": 47.0
+          },
+          "occupied": {
+            "precision": 0.6585365853658537,
+            "recall": 0.9529411764705882,
+            "f1-score": 0.7788461538461539,
+            "support": 85.0
+          },
+          "accuracy": 0.6515151515151515,
+          "macro avg": {
+            "precision": 0.6070460704607046,
+            "recall": 0.5296620775969962,
+            "f1-score": 0.47870879120879123,
+            "support": 132.0
+          },
+          "weighted avg": {
+            "precision": 0.6218690974788535,
+            "recall": 0.6515151515151515,
+            "f1-score": 0.5651119713619713,
+            "support": 132.0
+          }
+        }
+      },
+      "Majority baseline": {
+        "accuracy": 0.6439393939393939,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.391705069124424,
+        "confusion_matrix": [
+          [
+            0,
+            47
+          ],
+          [
+            0,
+            85
+          ]
+        ],
+        "classification_report": {
+          "empty": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 47.0
+          },
+          "occupied": {
+            "precision": 0.6439393939393939,
+            "recall": 1.0,
+            "f1-score": 0.783410138248848,
+            "support": 85.0
+          },
+          "accuracy": 0.6439393939393939,
+          "macro avg": {
+            "precision": 0.32196969696969696,
+            "recall": 0.5,
+            "f1-score": 0.391705069124424,
+            "support": 132.0
+          },
+          "weighted avg": {
+            "precision": 0.41465794306703396,
+            "recall": 0.6439393939393939,
+            "f1-score": 0.50446864962994,
+            "support": 132.0
+          }
+        }
+      }
+    },
+    "Three states": {
+      "CSI + RSSI gradient boosting": {
+        "accuracy": 0.36363636363636365,
+        "balanced_accuracy": 0.3696111464542933,
+        "macro_f1": 0.33172470436621376,
+        "confusion_matrix": [
+          [
+            6,
+            40,
+            1
+          ],
+          [
+            0,
+            8,
+            34
+          ],
+          [
+            0,
+            9,
+            34
+          ]
+        ],
+        "classification_report": {
+          "empty": {
+            "precision": 1.0,
+            "recall": 0.1276595744680851,
+            "f1-score": 0.22641509433962265,
+            "support": 47.0
+          },
+          "present": {
+            "precision": 0.14035087719298245,
+            "recall": 0.19047619047619047,
+            "f1-score": 0.16161616161616163,
+            "support": 42.0
+          },
+          "moving": {
+            "precision": 0.4927536231884058,
+            "recall": 0.7906976744186046,
+            "f1-score": 0.6071428571428571,
+            "support": 43.0
+          },
+          "accuracy": 0.36363636363636365,
+          "macro avg": {
+            "precision": 0.5443681667937961,
+            "recall": 0.3696111464542933,
+            "f1-score": 0.33172470436621376,
+            "support": 132.0
+          },
+          "weighted avg": {
+            "precision": 0.5612359290848994,
+            "recall": 0.36363636363636365,
+            "f1-score": 0.3298222051438175,
+            "support": 132.0
+          }
+        }
+      },
+      "CSI dynamics SVM": {
+        "accuracy": 0.3333333333333333,
+        "balanced_accuracy": 0.3391571043723443,
+        "macro_f1": 0.32107060158444106,
+        "confusion_matrix": [
+          [
+            6,
+            40,
+            1
+          ],
+          [
+            7,
+            11,
+            24
+          ],
+          [
+            7,
+            9,
+            27
+          ]
+        ],
+        "classification_report": {
+          "empty": {
+            "precision": 0.3,
+            "recall": 0.1276595744680851,
+            "f1-score": 0.1791044776119403,
+            "support": 47.0
+          },
+          "present": {
+            "precision": 0.18333333333333332,
+            "recall": 0.2619047619047619,
+            "f1-score": 0.21568627450980393,
+            "support": 42.0
+          },
+          "moving": {
+            "precision": 0.5192307692307693,
+            "recall": 0.627906976744186,
+            "f1-score": 0.5684210526315789,
+            "support": 43.0
+          },
+          "accuracy": 0.3333333333333333,
+          "macro avg": {
+            "precision": 0.33418803418803417,
+            "recall": 0.3391571043723444,
+            "f1-score": 0.32107060158444106,
+            "support": 132.0
+          },
+          "weighted avg": {
+            "precision": 0.3342948717948718,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.3175669639419004,
+            "support": 132.0
+          }
+        }
+      },
+      "RSSI logistic regression": {
+        "accuracy": 0.4166666666666667,
+        "balanced_accuracy": 0.4203914453790753,
+        "macro_f1": 0.389371920400493,
+        "confusion_matrix": [
+          [
+            11,
+            35,
+            1
+          ],
+          [
+            0,
+            7,
+            35
+          ],
+          [
+            1,
+            5,
+            37
+          ]
+        ],
+        "classification_report": {
+          "empty": {
+            "precision": 0.9166666666666666,
+            "recall": 0.23404255319148937,
+            "f1-score": 0.3728813559322034,
+            "support": 47.0
+          },
+          "present": {
+            "precision": 0.14893617021276595,
+            "recall": 0.16666666666666666,
+            "f1-score": 0.15730337078651685,
+            "support": 42.0
+          },
+          "moving": {
+            "precision": 0.5068493150684932,
+            "recall": 0.8604651162790697,
+            "f1-score": 0.6379310344827587,
+            "support": 43.0
+          },
+          "accuracy": 0.4166666666666667,
+          "macro avg": {
+            "precision": 0.5241507173159753,
+            "recall": 0.4203914453790752,
+            "f1-score": 0.389371920400493,
+            "support": 132.0
+          },
+          "weighted avg": {
+            "precision": 0.5388876744713236,
+            "recall": 0.4166666666666667,
+            "f1-score": 0.3906303013985295,
+            "support": 132.0
+          }
+        }
+      },
+      "Majority baseline": {
+        "accuracy": 0.3560606060606061,
+        "balanced_accuracy": 0.3333333333333333,
+        "macro_f1": 0.1750465549348231,
+        "confusion_matrix": [
+          [
+            47,
+            0,
+            0
+          ],
+          [
+            42,
+            0,
+            0
+          ],
+          [
+            43,
+            0,
+            0
+          ]
+        ],
+        "classification_report": {
+          "empty": {
+            "precision": 0.3560606060606061,
+            "recall": 1.0,
+            "f1-score": 0.5251396648044693,
+            "support": 47.0
+          },
+          "present": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 42.0
+          },
+          "moving": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 43.0
+          },
+          "accuracy": 0.3560606060606061,
+          "macro avg": {
+            "precision": 0.11868686868686869,
+            "recall": 0.3333333333333333,
+            "f1-score": 0.1750465549348231,
+            "support": 132.0
+          },
+          "weighted avg": {
+            "precision": 0.1267791551882461,
+            "recall": 0.3560606060606061,
+            "f1-score": 0.18698154731674285,
+            "support": 132.0
+          }
+        }
+      }
+    }
+  },
+  "empty_only_check": {
+    "Occupancy": {
+      "windows": 4,
+      "false_alarms": 3
+    },
+    "Three states": {
+      "windows": 4,
+      "false_alarms": 4
+    }
+  },
+  "versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "joblib": "1.6.0"
+  }
+}

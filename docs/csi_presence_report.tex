@@ -1,0 +1,99 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[margin=19mm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../output/}{output/}}
+\definecolor{ink}{HTML}{14253D}
+\definecolor{accent}{HTML}{087E72}
+\hypersetup{pdftitle={WiSpy | Wi-Fi CSI person-presence detection},
+  pdfsubject={Room 1 model selection and held-out evaluation}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\textfloatsep}{10pt}
+\setlength{\intextsep}{8pt}
+\renewcommand{\arraystretch}{1.08}
+\urlstyle{same}
+
+\begin{document}
+
+{\color{accent}\sffamily\bfseries WiSpy \enspace\textbar\enspace Room 1 experiment}\par
+{\color{ink}\sffamily\bfseries\LARGE Wi-Fi CSI person-presence detection}\par
+\medskip
+
+\textbf{Summary.} RSSI logistic regression reached \textbf{91.7\% occupancy accuracy} and 0.903 macro F1 on 132 windows from a held-out recording. It detected all 85 occupied windows and raised 11 false alarms across 47 empty windows. The CSI-only occupancy model reached 65.2\% accuracy. The selected three-state model achieved 36.4\% accuracy, with 8 of 42 stationary-present windows correctly classified.
+
+\section{Dataset and features}
+
+The dataset contains 17,008 ESP32 channel state information (CSI) packets from one receiver in Room 1 on Wi-Fi channel 1. The cleaned CSV includes 6,687 \texttt{empty}, 3,915 \texttt{present}, 3,883 \texttt{moving}, and 2,523 \texttt{unlabeled} packets. The occupancy task combines \texttt{present} and \texttt{moving} into \texttt{occupied}. The three-state task retains the three original labeled classes.
+
+The notebook forms non-overlapping three-second windows on each session clock. A retained window contains at least 12 packets from a single labeled interval. Of 333 windows with packets, 63 were unlabeled or straddled an interval and 3 were incomplete session tails. The 267 retained windows contain 13,676 packets.
+
+CSI features use log-transformed magnitudes from adjacent I/Q pairs, omitting the first two pairs as a precaution because the capture lacks a first-word validity flag. Features summarize magnitudes over 12 frequency bands, using medians for the profile and interquartile ranges and mean absolute successive changes for dynamics. The notebook also computes features after packetwise median centering. RSSI features are the mean, standard deviation, and mean absolute successive change. Timestamps, capture IDs, and packet counts are excluded from the classifier inputs.
+
+\section{Evaluation and model selection}
+
+The first full capture supplied 131 development windows (47 empty, 42 present, 42 moving). Each of its three consecutive capture rounds served once as validation while the other two rounds supplied training data. The initial short empty segment belongs to round one. The mean of the three validation macro F1 scores determined model selection. Macro F1 gives each class equal weight by averaging its F1 score. Scaling for the support vector machines (SVMs) and logistic regression was fitted inside each training fold.
+
+The selected models were refitted on all 131 development windows. The next full recording supplied 132 held-out windows (47 empty, 42 present, 43 moving). A separate empty-only capture supplied four additional windows for a false-alarm check.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Candidate} & \textbf{Occupancy macro F1} & \textbf{Three-state macro F1} \\
+\midrule
+Majority baseline               & 0.391 & 0.175 \\
+RSSI logistic regression      & \textbf{0.611} & 0.406 \\
+CSI dynamics SVM               & 0.483 & 0.465 \\
+CSI dynamics + RSSI SVM        & 0.465 & 0.454 \\
+CSI profile + dynamics SVM     & 0.484 & 0.416 \\
+CSI + RSSI SVM                 & 0.428 & 0.382 \\
+CSI + RSSI Extra Trees         & 0.515 & 0.444 \\
+CSI + RSSI gradient boosting   & 0.516 & \textbf{0.489} \\
+\bottomrule
+\end{tabular}\par
+\smallskip
+{\footnotesize Mean macro F1 across the three development rounds. Bold indicates the selected algorithm for each task.}
+\end{center}
+
+\clearpage
+\section{Held-out results}
+
+Accuracy is the fraction of correctly classified windows. Balanced accuracy averages recall across the classes. The CSI-only reference for each task was chosen by its development score.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Task} & \textbf{Model} & \textbf{Accuracy} & \textbf{Balanced acc.} & \textbf{Macro F1} \\
+\midrule
+Occupancy & RSSI logistic regression (selected) & 91.7\% & 88.3\% & 0.903 \\
+          & CSI profile + dynamics SVM          & 65.2\% & 53.0\% & 0.479 \\
+          & Majority baseline                   & 64.4\% & 50.0\% & 0.392 \\
+\addlinespace
+Three states & CSI + RSSI gradient boosting (selected) & 36.4\% & 37.0\% & 0.332 \\
+             & CSI dynamics SVM                        & 33.3\% & 33.9\% & 0.321 \\
+             & RSSI logistic regression               & 41.7\% & 42.0\% & 0.389 \\
+             & Majority baseline                      & 35.6\% & 33.3\% & 0.175 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.94\linewidth]{csi_results.png}
+\caption{Selected models on the held-out session. Matrix cells show window counts and percentages within each actual class. Gaps on the timeline mark windows outside the benchmark.}
+\end{figure}
+
+\noindent\textbf{Interpretation.} The occupancy model had 100\% occupied recall and 76.6\% empty recall on the held-out session. In the separate four-window empty capture, it raised three false alarms. The selected three-state model classified 34 of the 42 stationary-present windows as moving. The RSSI-only reference achieved 41.7\% three-state accuracy on the held-out recording.
+
+\noindent\textbf{Scope.} The test recording followed the development recording in the same room. Adjacent windows can be correlated. The scores describe labeled steady-state windows under this capture protocol. Generalization to different rooms, placements, people, and times remains unmeasured.
+
+\noindent\textbf{Reproducibility.} See \path{code/wifi_csi_presence.ipynb} for the executed analysis, \path{output/csi_metrics.json} for the full scores, and \path{output/csi_predictions.csv} for individual test-window predictions.
+
+\end{document}
